@@ -33,7 +33,7 @@ if (scroller) {
   window.addEventListener('wheel', (event) => {
     if (!motion.matches || !event.cancelable || event.defaultPrevented || event.ctrlKey ||
         event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY) ||
-        (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]'))) {
+        (event.target instanceof Element && event.target.closest('dialog, input, textarea, select, [contenteditable]'))) {
       stop();
       return;
     }

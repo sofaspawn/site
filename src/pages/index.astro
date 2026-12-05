@@ -4,6 +4,7 @@ import Torus from '../components/Torus.astro';
 import ProjectList from '../components/ProjectList.astro';
 import PixelComparison from '../components/PixelComparison.astro';
 import LifePlayground from '../components/LifePlayground.astro';
+import OpenSource from '../components/OpenSource.astro';
 import { getProjects } from '../lib/content';
 import { author } from '../lib/schema';
 import { basePath, canonical, email, name, personId, profiles } from '../lib/site';
@@ -90,16 +91,7 @@ const projects = await getProjects();
     </div>
   </section>
 
-  <section id="open-source" class="profile-section" aria-labelledby="open-source-title">
-    <h2 id="open-source-title">Open source</h2>
-    <a class="contribution" href="https://github.com/zed-industries/zed/pull/22430">
-      <div>
-        <h3>Zed · Documented bounded soft wrap</h3>
-        <p>Explained the bounded mode for <code>soft_wrap</code> in Zed’s settings documentation. Merged in PR #22430.</p>
-      </div>
-      <span class="arrow" aria-hidden="true">↗</span>
-    </a>
-  </section>
+  <OpenSource />
 
   <section id="writing" class="profile-section" aria-labelledby="writing-title">
     <div class="section-bar"><h2 id="writing-title">Writing</h2><a href={basePath('writing/')}>Engineering notes →</a></div>

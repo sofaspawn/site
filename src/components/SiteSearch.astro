@@ -1,0 +1,143 @@
+---
+import { getArticles, getProjects } from '../lib/content';
+import { contributions, pullRequestUrl } from '../lib/contributions';
+import { articlePath, basePath, projectPath } from '../lib/site';
+
+const [projects, articles] = await Promise.all([getProjects(), getArticles()]);
+const entries = [
+  ...projects.map(({ id, data }) => ({
+    title: data.title, category: 'Project', href: projectPath(id),
+    keywords: [data.seoTitle, data.description, ...data.technologies].join(' '),
+  })),
+  ...articles.map(({ id, data }) => ({
+    title: data.title, category: 'Writing', href: articlePath(id), keywords: data.description,
+  })),
+  ...contributions.map(({ title, repo, number }) => ({
+    title, category: repo.label + ' #' + number, href: pullRequestUrl(repo.repo, number),
+    keywords: 'open source merged pull request ' + repo.repo,
+  })),
+  { title: 'About', category: 'Section', href: basePath('#about'), keywords: 'Hardik bio' },
+  { title: 'Projects', category: 'Page', href: basePath('projects/'), keywords: 'portfolio case studies' },
+  { title: 'Technical focus', category: 'Section', href: basePath('#focus'), keywords: 'agent architecture runtimes infrastructure evals systems backend' },
+  { title: 'Open source', category: 'Section', href: basePath('#open-source'), keywords: 'GitHub contributions' },
+  { title: 'Engineering notes', category: 'Page', href: basePath('writing/'), keywords: 'blog writing articles' },
+  { title: 'Game of Life', category: 'Playground', href: basePath('#playground'), keywords: 'Conway simulation' },
+  { title: 'Contact', category: 'Section', href: basePath('#contact'), keywords: 'email GitHub LinkedIn X Twitter' },
+];
+---
+<div class="search-control">
+  <button class="search-trigger" type="button" aria-label="Search site" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" hidden>
+    <span class="search-icon" aria-hidden="true"></span>
+  </button>
+  <span class="shortcut" aria-hidden="true"><kbd class="modifier">ctrl</kbd><kbd>k</kbd></span>
+</div>
+<dialog class="site-search" aria-labelledby="search-title">
+  <div class="search-heading">
+    <h2 id="search-title">Search site</h2>
+    <form method="dialog"><button type="submit" aria-label="Close search">×</button></form>
+  </div>
+  <input type="search" aria-label="Search projects, writing, and contributions" placeholder="Search projects, writing, and more…" autofocus>
+  <ul class="search-results">
+    {entries.map(({ title, category, href, keywords }) => (
+      <li data-search={[title, category, keywords].join(' ').toLowerCase()}>
+        <a href={href}><span>{title}</span><small>{category}</small></a>
+      </li>
+    ))}
+  </ul>
+  <p class="search-status" role="status"></p>
+</dialog>
+
+<script>
+  const trigger = document.querySelector<HTMLButtonElement>('.search-trigger');
+  const search = document.querySelector<HTMLDialogElement>('.site-search');
+  const input = search?.querySelector('input');
+  const status = search?.querySelector<HTMLParagraphElement>('.search-status');
+
+  if (trigger && search && input && status) {
+    const entries = [...search.querySelectorAll<HTMLLIElement>('[data-search]')];
+    let previousFocus: HTMLElement | null = null;
+
+    function filter() {
+      const terms = input!.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+      let matches = 0;
+      for (const entry of entries) {
+        const visible = terms.every(term => entry.dataset.search?.includes(term));
+        entry.hidden = !visible;
+        if (visible) matches++;
+      }
+      status!.textContent = matches ? matches + (matches === 1 ? ' result' : ' results') : 'No matches found.';
+    }
+
+    function toggle() {
+      if (search!.open) {
+        search!.close();
+      } else {
+        previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        search!.showModal();
+        input!.focus();
+        input!.select();
+      }
+    }
+
+    trigger.hidden = false;
+    const modifier = trigger.nextElementSibling?.querySelector('.modifier');
+    if (modifier && /Mac|iPhone|iPad/.test(navigator.platform)) modifier.textContent = '⌘';
+    filter();
+    input.addEventListener('input', filter);
+    trigger.addEventListener('click', toggle);
+    document.addEventListener('keydown', event => {
+      if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        if (!event.repeat) toggle();
+      }
+    });
+    search.addEventListener('close', () => previousFocus?.focus({ preventScroll: true }));
+    search.addEventListener('click', event => {
+      if (event.target === search || (event.target instanceof Element && event.target.closest('.search-results a'))) search.close();
+    });
+    search.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !event.isComposing) {
+        event.preventDefault();
+        search.close();
+        return;
+      }
+      const direction = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0;
+      if (!direction) return;
+      const links = [input, ...search.querySelectorAll<HTMLAnchorElement>('.search-results li:not([hidden]) a')];
+      const index = links.findIndex(link => link === document.activeElement);
+      if (index < 0) return;
+      event.preventDefault();
+      links[Math.max(0, Math.min(links.length - 1, index + direction))]?.focus();
+    });
+    input.addEventListener('keydown', event => {
+      if (event.key === 'Enter' && !event.isComposing) {
+        search.querySelector<HTMLAnchorElement>('.search-results li:not([hidden]) a')?.click();
+      }
+    });
+  }
+</script>
+
+<style>
+  .search-control, .search-trigger:not([hidden]), .shortcut { display: inline-flex; align-items: center; gap: 5px; }
+  .search-control { position: relative; gap: 0; }
+  .search-trigger[hidden] + .shortcut { display: none; }
+  .search-trigger::before { content: ''; position: absolute; inset: 0; }
+  .search-trigger, .search-heading button { padding: 6px; border: 0; background: none; color: var(--muted); cursor: pointer; }
+  .search-trigger { min-height: 32px; min-width: 32px; justify-content: center; }
+  .search-trigger:hover, .search-heading button:hover { color: var(--paper); }
+  .search-icon { width: 13px; height: 13px; border: 1.5px solid currentColor; border-radius: 50%; position: relative; margin: 0 6px 2px 0; }
+  .search-icon::after { content: ''; position: absolute; width: 5px; height: 1.5px; background: currentColor; transform: rotate(45deg); right: -4px; bottom: -2px; }
+  kbd { font: 700 10px/1.4 var(--mono); padding: 3px 5px; background: #1c1b19; border: 1px solid var(--line); border-radius: 4px; }
+  .site-search { width: min(540px, calc(100% - 28px)); max-height: min(70dvh, 550px); padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: #191917; color: var(--paper); overscroll-behavior: contain; }
+  .site-search::backdrop { background: rgb(0 0 0 / 65%); }
+  .search-heading, .search-results a { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .search-heading button { font-size: 22px; }
+  input { width: 100%; margin: 12px 0; padding: 10px; border: 1px solid var(--line); border-radius: 5px; background: var(--bg); color: var(--paper); font: inherit; }
+  .search-results { margin: 3px 0 0; padding: 0; list-style: none; }
+  .search-results a { padding: 10px 6px; font: inherit; font-size: 14px; color: var(--paper); border-bottom: 1px solid var(--line); }
+  .search-results a:hover, .search-results a:focus-visible { color: var(--accent); }
+  .search-results small { flex: none; text-align: right; }
+  .search-status { margin-top: 10px; font-size: 12px; }
+  @media (max-width: 650px) { .shortcut { display: none; } }
+  @media (max-width: 440px) { .search-results a { align-items: flex-start; flex-direction: column; gap: 3px; } }
+</style>

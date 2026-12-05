@@ -1,0 +1,50 @@
+---
+import { allContributionsUrl, contributions, pullRequestUrl, repositories } from '../lib/contributions';
+import { basePath } from '../lib/site';
+const icon = (id: string) => basePath('assets/repos/' + id + '.webp');
+---
+<section id="open-source" class="profile-section" aria-labelledby="open-source-title">
+  <div class="section-bar">
+    <h2 id="open-source-title">Open source</h2>
+    <a href={allContributionsUrl}>See all on GitHub ↗</a>
+  </div>
+  <ul class="repo-grid">
+    {repositories.map(repo => (
+      <li>
+        <a href={'https://github.com/' + repo.repo + '/pulls?q=' + encodeURIComponent('is:pr is:merged author:sofaspawn')}>
+          <img src={icon(repo.id)} alt="" width="30" height="30" loading="lazy">
+          <span><strong>{repo.label}</strong><small>{contributions.filter(pr => pr.repo.id === repo.id).length} merged</small></span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <h3 class="merged-title">Merged pull requests</h3>
+  <ul class="merged-list">
+    {contributions.map(({ repo, number, title }) => (
+      <li>
+        <a href={pullRequestUrl(repo.repo, number)}>
+          <img src={icon(repo.id)} alt="" width="20" height="20" loading="lazy">
+          <span>{title}</span><small>{repo.label} #{number}</small>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .repo-grid, .merged-list { list-style: none; margin: 0; padding: 0; }
+  .repo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 10px; }
+  .repo-grid a, .merged-list a { display: flex; align-items: center; gap: 12px; }
+  .repo-grid a { min-height: 70px; height: 100%; padding: 12px; border: 1px solid var(--line); border-radius: 10px; }
+  .repo-grid a:hover { border-color: var(--accent); }
+  img { flex: none; border-radius: 6px; object-fit: cover; background: #262422; }
+  .repo-grid strong, .repo-grid small { display: block; }
+  .repo-grid strong { font-size: 14px; font-weight: 550; margin-bottom: 3px; }
+  .merged-title { margin: 22px 0 3px; color: var(--muted); font: 700 12px var(--mono); }
+  .merged-list a { border-bottom: 1px solid var(--line); padding: 11px 0; font-size: 14px; }
+  .merged-list small { margin-left: auto; text-align: right; }
+  @media (max-width: 500px) {
+    .merged-list a { display: grid; grid-template-columns: 20px 1fr; gap: 3px 10px; }
+    .merged-list small { grid-column: 2; margin-left: 0; text-align: left; }
+  }
+</style>

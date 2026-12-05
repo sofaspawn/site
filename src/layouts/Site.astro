@@ -1,6 +1,7 @@
 ---
 import '@fontsource/space-mono/latin-700.css';
 import '../styles/site.css';
+import SiteSearch from '../components/SiteSearch.astro';
 import { basePath, canonical, email, name, profiles } from '../lib/site';
 
 interface Props {
@@ -61,6 +62,7 @@ const bingVerification = import.meta.env.BING_SITE_VERIFICATION;
       <a href={basePath('projects/')} aria-current={path.startsWith(basePath('projects/')) ? (path === basePath('projects/') ? 'page' : 'location') : undefined}>projects</a>
       <a href={basePath('writing/')} aria-current={path.startsWith(basePath('writing/')) ? (path === basePath('writing/') ? 'page' : 'location') : undefined}>writing</a>
       <a href="#contact">contact</a>
+      <SiteSearch />
     </nav>
   </header>
   <main id="main-content" tabindex="-1">
