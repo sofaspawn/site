@@ -61,7 +61,6 @@ const bingVerification = import.meta.env.BING_SITE_VERIFICATION;
       <a href={basePath('#about')}>about</a>
       <a href={basePath('projects/')} aria-current={path.startsWith(basePath('projects/')) ? (path === basePath('projects/') ? 'page' : 'location') : undefined}>projects</a>
       <a href={basePath('writing/')} aria-current={path.startsWith(basePath('writing/')) ? (path === basePath('writing/') ? 'page' : 'location') : undefined}>writing</a>
-      <a href={basePath('#contact')}>contact</a>
       <SiteSearch />
     </nav>
   </header>
