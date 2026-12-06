@@ -10,18 +10,17 @@ const path = basePath('writing/');
 const trail: [string, string][] = [['Writing', path]];
 ---
 <Site
-  title="Engineering Notes · Hardik"
-  description="Hardik’s writing space for notes on agent execution, LLM evaluations, Rust systems programming, and developer tools."
+  title="Writing · Hardik"
+  description="Hardik’s personal blog and notes on software and systems."
   {path}
   structured={[breadcrumbs(...trail)]}
 >
   <div class="page-intro">
     <Breadcrumbs items={trail} />
-    <h1>Engineering notes</h1>
-    <p>I write to work through what I’m building and where my assumptions break.</p>
+    <h1>Writing</h1>
   </div>
   <section class="profile-section prose" aria-labelledby="notes">
-    <h2 id="notes">Notes</h2>
+    <h2 id="notes">Posts</h2>
     {articles.length > 0 ? (
       <ul class="notes-list">
         {articles.map(({ id, data }) => (

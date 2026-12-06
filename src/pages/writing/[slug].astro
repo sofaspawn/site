@@ -12,7 +12,7 @@ export async function getStaticPaths() {
 
 const { article } = Astro.props as { article: CollectionEntry<'writing'> };
 const { Content, headings } = await render(article);
-const { title, description, updated } = article.data;
+const { title, description, updated, originalUrl } = article.data;
 const published = article.data.published!;
 const path = articlePath(article.id);
 const trail: [string, string][] = [['Writing', basePath('writing/')], [title, path]];
@@ -28,6 +28,7 @@ const structured = [
     mainEntityOfPage: canonical(path),
     datePublished: published.toISOString(),
     dateModified: (updated ?? published).toISOString(),
+    isBasedOn: originalUrl,
     author: author(),
     image: canonical(basePath('assets/social.jpg')),
     inLanguage: 'en',
@@ -44,6 +45,7 @@ const structured = [
         <a href={basePath()}>{name}</a> · <time datetime={published.toISOString()}>{formatDate(published)}</time>
         {updated && <> · Updated <time datetime={updated.toISOString()}>{formatDate(updated)}</time></>}
       </p>
+      {originalUrl && <p class="entry-meta">Originally published on <a href={originalUrl}>Bear Blog ↗</a></p>}
     </div>
     {sections.length > 1 && (
       <nav class="toc" aria-label="Table of contents">

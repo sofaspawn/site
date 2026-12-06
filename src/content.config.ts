@@ -25,6 +25,7 @@ const writing = defineCollection({
     description: z.string(),
     published: z.coerce.date().optional(),
     updated: z.coerce.date().optional(),
+    originalUrl: z.url().optional(),
     relatedProjects: z.array(z.string()).default([]),
     draft: z.boolean().default(true),
   }).refine(entry => entry.draft || Boolean(entry.published), {

@@ -1,6 +1,6 @@
 # Hardik’s portfolio
 
-Run `npm ci` and `npm run dev` for local editing. To test the GitHub Pages path, run `PAGES_BASE_PATH=/repami/ npm run build`. The deployment workflow reads the current base path from GitHub Pages. After a repository rename, run the workflow again to regenerate links and asset paths.
+Run `npm ci` and `npm run dev` for local editing. To test the GitHub Pages path, run `PAGES_BASE_PATH=/site/ npm run build`. The deployment workflow reads the current base path from GitHub Pages. After a repository rename, run the workflow again to regenerate links and asset paths.
 
 ## Projects and notes
 
@@ -12,4 +12,4 @@ Run `npm ci` and `npm run dev` for local editing. To test the GitHub Pages path,
 
 The GitHub Pages workflow reads the optional repository variables `GOOGLE_SITE_VERIFICATION` and `BING_SITE_VERIFICATION` for HTML meta-tag verification. After setting them, deploy again and complete verification in the relevant service.
 
-Submit the sitemap at `https://sofaspawn.github.io/repami/sitemap.xml` using a property that covers that URL. Robots directives are only read from the host root, so the generated project-level `robots.txt` cannot configure crawler behaviour for `sofaspawn.github.io`.
+Submit the sitemap at `https://sofaspawn.github.io/site/sitemap.xml` using a property that covers that URL. Robots directives are only read from the host root, so the generated project-level `robots.txt` cannot configure crawler behaviour for `sofaspawn.github.io`.

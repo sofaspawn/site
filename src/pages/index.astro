@@ -5,9 +5,9 @@ import ProjectList from '../components/ProjectList.astro';
 import PixelComparison from '../components/PixelComparison.astro';
 import LifePlayground from '../components/LifePlayground.astro';
 import OpenSource from '../components/OpenSource.astro';
-import { getProjects } from '../lib/content';
+import { getArticles, getProjects } from '../lib/content';
 import { author } from '../lib/schema';
-import { basePath, canonical, email, name, personId, profiles } from '../lib/site';
+import { articlePath, basePath, canonical, email, name, personId, profiles } from '../lib/site';
 
 const path = basePath();
 const url = canonical(path);
@@ -39,7 +39,8 @@ const structured = [
     isPartOf: { '@id': url + '#website' },
   },
 ];
-const projects = await getProjects();
+const [projects, articles] = await Promise.all([getProjects(), getArticles()]);
+const latest = articles[0];
 ---
 <Site {title} {description} {path} {structured}>
   <section class="intro" aria-labelledby="name">
@@ -47,7 +48,7 @@ const projects = await getProjects();
       <h1 id="name">{name}<span class="dot" aria-hidden="true">.</span></h1>
       <p class="focus">Systems, backend &amp; AI infrastructure</p>
       <p>I like building things from scratch. Right now I’m exploring how AI agents run, recover from failures, and get evaluated.</p>
-      <div class="hero-links">
+      <div id="contact" class="hero-links">
         {Object.entries(profiles).map(([label, url]) => <a href={url}>{label} ↗</a>)}
         <a href={email}>Email ↗</a>
       </div>
@@ -75,27 +76,14 @@ const projects = await getProjects();
 
   <section id="focus" class="profile-section" aria-labelledby="focus-title">
     <h2 id="focus-title">Technical focus</h2>
-    <div class="focus-areas">
-      <div>
-        <h3>Agent execution infrastructure</h3>
-        <p>I’m exploring execution loops, tool schemas and argument validation, and how runtimes manage state and context. I’m interested in what makes a run recoverable, from retry budgets and timeouts to checkpoints, sandboxed tools, and coordinating multiple agents.</p>
-      </div>
-      <div>
-        <h3>LLM evaluations and reliability</h3>
-        <p>I want to learn how to evaluate task completion and tool-call correctness across whole trajectories, using repeatable datasets and regression tests. I’m also exploring execution traces, structured output validation, and how to classify failures and measure latency and inference cost.</p>
-      </div>
-      <div>
-        <h3>Systems and backend engineering</h3>
-        <p>My projects cover Rust, Python, and Go, with work in networking, backend APIs, terminal tooling, and WebAssembly. I’m interested in concurrency, event-driven architectures, and distributed systems, and I like measuring performance before trying to improve it.</p>
-      </div>
-    </div>
+    <p class="about-copy">Rust and backend systems. Currently exploring agent runtimes, failure recovery, and LLM evals.</p>
   </section>
 
   <OpenSource />
 
   <section id="writing" class="profile-section" aria-labelledby="writing-title">
-    <div class="section-bar"><h2 id="writing-title">Writing</h2><a href={basePath('writing/')}>Engineering notes →</a></div>
-    <p class="about-copy">Notes on what I’m learning about agent runtimes, LLM evaluations, and systems programming.</p>
+    <div class="section-bar"><h2 id="writing-title">Writing</h2><a href={basePath('writing/')}>Read posts →</a></div>
+    {latest && <p class="prose"><a href={articlePath(latest.id)}>{latest.data.title}</a></p>}
   </section>
 
   <section id="playground" class="profile-section">

@@ -2,7 +2,7 @@
 import '@fontsource/space-mono/latin-700.css';
 import '../styles/site.css';
 import SiteSearch from '../components/SiteSearch.astro';
-import { basePath, canonical, email, name, profiles } from '../lib/site';
+import { basePath, canonical, name } from '../lib/site';
 
 interface Props {
   title: string;
@@ -61,29 +61,13 @@ const bingVerification = import.meta.env.BING_SITE_VERIFICATION;
       <a href={basePath('#about')}>about</a>
       <a href={basePath('projects/')} aria-current={path.startsWith(basePath('projects/')) ? (path === basePath('projects/') ? 'page' : 'location') : undefined}>projects</a>
       <a href={basePath('writing/')} aria-current={path.startsWith(basePath('writing/')) ? (path === basePath('writing/') ? 'page' : 'location') : undefined}>writing</a>
-      <a href="#contact">contact</a>
+      <a href={basePath('#contact')}>contact</a>
       <SiteSearch />
     </nav>
   </header>
   <main id="main-content" tabindex="-1">
     <slot />
   </main>
-  <footer id="contact">
-    <div class="contact-copy">
-      <h2>Get in touch</h2>
-      <p>I’d like to hear what you’re working on, especially if it involves agents, systems, or developer tools. I’m open to early-stage and remote teams, and to open-source collaborations.</p>
-    </div>
-    <div class="contact-links">
-      <a class="contact-link" href={email}>Email <span class="arrow" aria-hidden="true">↗</span></a>
-      {Object.entries(profiles).map(([label, url]) => (
-        <a class="contact-link" class:list={{ 'contact-social': label === 'X / Twitter' }} href={url}>
-          <span>{label}</span>
-          {label === 'X / Twitter' && <span>@sofaspawn</span>}
-          <span class="arrow" aria-hidden="true">↗</span>
-        </a>
-      ))}
-    </div>
-  </footer>
 </body>
 </html>
 <script>
